@@ -46,7 +46,7 @@ setup_kitty()
         cp -rv --no-preserve=all "config/kitty" "${HOME}/.config"
     fi
 
-    "${SHELL}" -c "./omz install"
+    eval "${SHELL}" -c "./omz install"
 
     return $?
 }
@@ -63,6 +63,11 @@ setup_alacritty()
     return $?
 }
 
+setup_all()
+{
+    eval "./omz install" || exit 1
+}
+
 while getopts 'ht:' arg
 do
     case "${arg}" in
@@ -77,9 +82,9 @@ test -z $1 && help
 if test ! -z "${TERMINAL_TYPE}"
 then
     case "${TERMINAL_TYPE}" in
-        "termux")       setup_termux; exit $?;;
-        "kitty")        setup_kitty; exit $?;;
+        "termux")       setup_all && setup_termux; exit $?;;
+        "kitty")        setup_all && setup_kitty; exit $?;;
         "alacritty")    setup_alacritty; exit $?;;
-        *)              echo "error: ${TERMINAL_TYPE}: unknown type of terminal";;
+        *)              setup_all; exit $?;;
     esac
 fi
